@@ -1,1 +1,7 @@
-return { 'echasnovski/mini.animate', version = '*' }
+return {
+  'echasnovski/mini.animate',
+  version = '*',
+  config = function()
+    require('mini.animate').setup()
+  end
+}

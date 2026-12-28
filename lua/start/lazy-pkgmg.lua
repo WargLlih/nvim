@@ -34,12 +34,6 @@ function Start_lazy()
   })
 end
 
-function Setup_plugings()
-  require('gitsigns').setup()
-  require('mini.animate').setup()
-end
-
 return {
   Start_lazy = Start_lazy,
-  Setup_plugings = Setup_plugings,
 }

@@ -3,7 +3,6 @@ require("start.settings").Set_basic_settings()
 
 -- Setup plugings
 require("start.lazy-pkgmg").Start_lazy()
-require("start.lazy-pkgmg").Setup_plugings()
 
 -- My keymaps
 require("keymap.general").Quality_of_life()
