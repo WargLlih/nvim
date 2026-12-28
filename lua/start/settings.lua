@@ -71,7 +71,15 @@ function Set_basic_settings()
   --  See :help 'list'
   --  and :help 'listchars'
   vim.opt.list = true
-  vim.opt.listchars = { tab = '  ', trail = '·', nbsp = '␣' }
+  vim.opt.listchars = { tab = '▸ ', trail = '·', nbsp = '␣' }
+
+  -- Set the tab settings
+  vim.opt.expandtab = true -- Use spaces instead of tabs
+  vim.opt.tabstop = 4      -- Number of spaces that a <Tab> in the file counts for
+
+  -- when you use the '>>' or '<<' operators to add or remove
+  -- indentation to an already existing line/block of code
+  vim.opt.shiftwidth = 4 -- Finally, the third option, shiftwidth manages the indentation
 
   -- Preview substitutions live, as you type!
   vim.opt.inccommand = 'split'
@@ -82,13 +90,7 @@ function Set_basic_settings()
   -- Minimal number of screen lines to keep above and below the cursor.
   vim.opt.scrolloff = 15
 
-  -- Set the tab settings
-  vim.opt.expandtab = true -- Use spaces instead of tabs
-  vim.opt.tabstop = 2      -- Number of spaces that a <Tab> in the file counts for
 
-  vim.opt.shiftwidth = 2   -- Finally, the third option, shiftwidth manages the indentation
-  -- when you use the '>>' or '<<' operators to add or remove
-  -- indentation to an already existing line/block of code
   -- Set relative numbers
   vim.opt.relativenumber = true
 
