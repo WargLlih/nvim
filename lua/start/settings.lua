@@ -30,32 +30,53 @@ function Set_basic_settings()
     --  See `:help 'clipboard'`
     vim.opt.clipboard = 'unnamedplus'
 
-    vim.g.clipboard = {
-        name = "WslClipboard",
-        copy = {
-            ["+"] = "clip.exe",
-            ["*"] = "clip.exe",
-        },
-        paste = {
-            ["+"] =
-            'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
-            ["*"] =
-            'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
-        },
-        cache_enabled = 0,
-    }
-    -- vim.g.clipboard = {
-    --   name = 'wl-clipboard',
-    --   copy = {
-    --     ['+'] = 'wl-copy',
-    --     ['*'] = 'wl-copy',
-    --   },
-    --   paste = {
-    --     ['+'] = 'wl-paste',
-    --     ['*'] = 'wl-paste',
-    --   },
-    --   cache_enabled = 0,
-    -- }
+    -- Pick the clipboard for the current environment: SSH, WSL or local Wayland.
+    -- SSH comes first so that it also wins when connecting to a WSL machine.
+    if vim.env.SSH_TTY or vim.env.SSH_CONNECTION then
+        -- Over SSH, yanks are sent to the clipboard of the local machine through
+        -- the terminal (OSC 52). Many terminals (e.g. Windows Terminal) refuse
+        -- OSC 52 reads, so `p` uses the last yank made in this Neovim instead.
+        -- To paste from the local machine, use the terminal's paste (Ctrl+Shift+V).
+        local osc52 = require('vim.ui.clipboard.osc52')
+        local last = { ['+'] = { { '' }, 'v' }, ['*'] = { { '' }, 'v' } }
+
+        local function copy(reg)
+            local send = osc52.copy(reg)
+            return function(lines, regtype)
+                last[reg] = { lines, regtype }
+                send(lines)
+            end
+        end
+
+        local function paste(reg)
+            return function() return last[reg] end
+        end
+
+        vim.g.clipboard = {
+            name = 'OSC 52 (copy only)',
+            copy = { ['+'] = copy('+'), ['*'] = copy('*') },
+            paste = { ['+'] = paste('+'), ['*'] = paste('*') },
+        }
+    elseif vim.fn.has('wsl') == 1 then
+        vim.g.clipboard = {
+            name = "WslClipboard",
+            copy = { ["+"] = "clip.exe", ["*"] = "clip.exe", },
+            paste = {
+                ["+"] =
+                'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
+                ["*"] =
+                'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))',
+            },
+            cache_enabled = 0,
+        }
+    else
+        vim.g.clipboard = {
+            name = 'wl-clipboard',
+            copy = { ['+'] = 'wl-copy', ['*'] = 'wl-copy', },
+            paste = { ['+'] = 'wl-paste', ['*'] = 'wl-paste', },
+            cache_enabled = 0,
+        }
+    end
 
     -- Enable break indent
     vim.opt.breakindent = true
